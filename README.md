@@ -336,35 +336,3 @@ curl -i -X DELETE $API/transactions/$FLIGHT
 ### Delete an invoice
 
 Its transactions remain, and can then be changed or deleted again:
-
-```bash
-curl -i -X DELETE $API/invoices/$SINGLE      # 204
-curl -i -X DELETE $API/invoices/$INVOICE     # 204
-curl -i $API/transactions/$FLIGHT            # 200, still there
-curl -i -X DELETE $API/transactions/$FLIGHT  # 204
-```
-
-### Health
-
-```bash
-curl -i $API/health
-```
-
-## Behaviour where the brief left a choice
-
-| Topic | Choice |
-|---|---|
-| Duplicate `external_id` | 409 with the existing `id`, whether or not the bodies match |
-| Order of checks on create | Shared fields, then duplicate, then `metadata`. So `duplicate_flight`, which has no coupons, is a 409 and not a 400 |
-| PATCH transaction | Omitted or null fields are unchanged. Lists and `metadata` are replaced whole. `type`, `external_id` and `currency` cannot change (400) |
-| Same id twice on one invoice | 409 |
-| Same transaction on two invoices | Allowed if the sets differ. The exact same set, in any order, is a 409 with the existing `id` |
-| Rollups | Tax by name and rate (no rate is its own group), fees by name |
-| `limit` above 100 | 400, not silently capped |
-| Amounts | At most the currency's own decimals (EUR 2, JPY 0); more is a 400, never rounded. Negative amounts are rejected |
-| `total` against its parts | Not checked: rail has no fare field, so the parts need not add up |
-| Types inside `metadata` | Strict, because it is stored as sent: `"nights": "2"` is a 400. Its amounts follow the currency's decimals too |
-| Size limits | `metadata` over 64 KB is a 400; a body over 512 KB is a 413 |
-| Contended row | Waits up to 5 s, then 503 with `Retry-After` and nothing written |
-
-Errors are RFC 7807 problem documents. `GET /health` reports status.
