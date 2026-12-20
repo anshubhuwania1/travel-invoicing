@@ -14,6 +14,24 @@ Needs JDK 21 or newer. Nothing else to install.
 The API listens on `http://localhost:8080` (override with `PORT`). Data is kept in `./data/` and survives
 restarts; delete that folder to start clean. `DB_URL`, `DB_USER` and `DB_PASSWORD` point it elsewhere.
 
+### Browse the database
+
+The H2 console is off by default. To run with it on:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--spring.h2.console.enabled=true
+```
+
+Open `http://localhost:8080/h2-console` and log in with:
+
+| Field | Value |
+|---|---|
+| JDBC URL | `jdbc:h2:file:./data/travel` (replace the default `jdbc:h2:~/test`) |
+| User Name | `sa` |
+| Password | leave empty |
+
+Local use only: the console allows any SQL, including edits that bypass the API's rules.
+
 ## Test
 
 ```bash
